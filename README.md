@@ -4,7 +4,7 @@ A free, open source Thaana (Dhivehi) typeface for apps and websites, designed by
 
 ![Nashath Thaana UI in five weights](specimen.png)
 
-![Three admin forms in Dhivehi showing text boxes, dropdowns, switches, buttons and other controls, set in Nashath Thaana UI](ui-sample.png)
+![Admin panel components in Dhivehi: form, table, menu, calendar, switches, buttons, tabs and more, set in Nashath Thaana UI](marketing.png)
 
 - **One variable font**, Light (300) to Bold (700). The web file is about 60 KB.
 - **Every Thaana letter and fili in Unicode**, including ޱ, plus ﷲ and Dhivehi punctuation.
