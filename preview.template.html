@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nashath Thaana UI – progress</title>
+<style>
+/*FONTS*/
+:root{--bg:#f9f8f6;--card:#fff;--ink:#1a1a1a;--mute:#6b6b68;--line:#e4e2dd;--fill:#edece9;--old:#b4532a;--new:#17695b;--w:400;--fs:44px}
+[data-theme=dark]{--bg:#151514;--card:#1f1f1d;--ink:#f1f0ec;--mute:#a3a29c;--line:#34332f;--fill:#2b2a27;--old:#f0976c;--new:#6fcdb9}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+main{max-width:1160px;margin:auto;padding:28px 20px 80px}
+h1{font-size:26px;margin:0 0 4px}h2{font-size:18px;margin:52px 0 4px}p{margin:0 0 16px;color:var(--mute);max-width:70ch}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar>div{max-width:1160px;margin:auto;padding:10px 20px;display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center}
+.seg{display:inline-flex;background:var(--fill);border-radius:9px;padding:3px}
+.seg button{border:0;background:none;color:var(--mute);font:inherit;font-size:14px;padding:6px 13px;border-radius:7px;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--card);color:var(--ink);font-weight:600}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--new);outline-offset:2px}
+label{color:var(--mute);font-size:14px;display:inline-flex;gap:8px;align-items:center}
+input[type=range]{accent-color:var(--new)}
+.old{font-family:NashathOld}.new{font-family:NashathNew}
+.th{direction:rtl;font-weight:var(--w);line-height:1.75}
+.tag{direction:ltr;font:600 12px/1 -apple-system,"Segoe UI",sans-serif;display:block;text-align:left;margin-bottom:8px}
+.tag.o{color:var(--old)}.tag.n{color:var(--new)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px}
+textarea{width:100%;display:block;font:400 20px/1.8 NashathNew;direction:rtl;padding:10px 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);color:var(--ink);resize:vertical;margin-bottom:12px}
+#stage{font-size:var(--fs);overflow:hidden}
+body[data-view=both] #stage .old+.tag{margin-top:18px;padding-top:18px;border-top:1px solid var(--line)}
+#stage .txt{overflow-wrap:anywhere;white-space:pre-wrap}
+body[data-view=old] #stage .n,body[data-view=old] #stage .new,body[data-view=new] #stage .o,body[data-view=new] #stage .old{display:none}
+body[data-view=old] #stage,body[data-view=new] #stage{min-height:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+@media(max-width:760px){.two{grid-template-columns:1fr}}
+.ui{direction:rtl;font-weight:400;display:grid;gap:14px}
+.ui h3{font-size:20px;font-weight:500;margin:0;line-height:1.6}
+.ui small{font-size:13px;color:var(--mute);line-height:1.7;display:block}
+.fld{border:1px solid var(--line);border-radius:9px;padding:8px 12px;font-size:15px;color:var(--mute)}
+.lab{font-size:13px;font-weight:500;margin-bottom:4px}
+.btns{display:flex;gap:8px;flex-wrap:wrap}.btn{border-radius:9px;padding:7px 16px;font-size:15px;font-weight:500;background:var(--ink);color:var(--card)}.btn.s{background:var(--fill);color:var(--ink)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}.chip{background:var(--fill);border-radius:20px;padding:2px 12px;font-size:13px}
+.row{display:flex;justify-content:space-between;gap:12px;border-top:1px solid var(--line);padding-top:10px;font-size:15px}
+.sizes>div{display:grid;grid-template-columns:44px 1fr 1fr;gap:16px;align-items:baseline;border-top:1px solid var(--line);padding:9px 0}
+.sizes span:first-child{color:var(--mute);font-size:13px}.sizes .th{overflow:hidden}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;direction:rtl}td{padding:0 10px;height:86px;min-width:62px;text-align:center;font-size:36px;font-weight:var(--w);border:1px solid var(--line);line-height:1.9}
+ul{padding-left:20px;margin:8px 0;max-width:75ch}li{margin:6px 0}
+</style>
+</head>
+<body data-view="both">
+<div class="bar"><div>
+  <span class="seg" id="view"><button data-v="both" aria-pressed="true">Both</button><button data-v="old" aria-pressed="false">Before</button><button data-v="new" aria-pressed="false">After</button></span>
+  <label>Weight <input id="weight" type="range" min="300" max="700" value="400"><output id="weightOut">400</output></label>
+  <label>Size <input id="size" type="range" min="12" max="140" value="44"><output id="sizeOut">44</output></label>
+  <span class="seg" id="theme"><button data-v="light" aria-pressed="true">Light</button><button data-v="dark" aria-pressed="false">Dark</button></span>
+</div></div>
+<main>
+<h1>Nashath Thaana UI</h1>
+<p>The first version next to the new variable font. Drag Weight to see every thickness from Light (300) to Bold (700). The first version only has 400 and 500.</p>
+<textarea id="t" rows="2" aria-label="Text to test" spellcheck="false">އެންމެހައި އިންސާނުންވެސް އުފަންވަނީ، މިނިވަންކަމުގައި
+ނަން، އައިޑީ، ގެ، ނުވަތަ ރަށް. ފޯނު ނަންބަރު 1234567</textarea>
+<div class="card" id="stage"><span class="tag o">Before</span><div class="th txt old"></div><span class="tag n">After</span><div class="th txt new"></div></div>
+
+<h2>One font, every weight</h2><p>All of these come from a single file.</p>
+<div class="card" id="weights"></div>
+
+<h2>Letters added or adjusted</h2><p>ޱ is new. It follows the standard form: the head of ވ with a bowl below. The first version has no such letter, so the first row on the Before side is another font standing in.</p>
+<div class="two" id="added"></div>
+
+<h2>In the interface</h2><p>A small form, at real sizes.</p>
+<div class="two" id="ui"></div>
+
+<h2>Small to large</h2><p>Before on the left, after on the right.</p>
+<div class="sizes" id="sizes"></div>
+
+<h2>Numbers and English</h2><p>Redrawn as clean strokes, with the same round ends and thickness as the Thaana.</p>
+<div class="two" id="latin"></div>
+
+<h2>Punctuation and symbols</h2><p>In Dhivehi text both commas sit in the middle of the letters. In numbers and English the comma stays on the line. In Before, missing symbols come from another font.</p>
+<div class="two" id="punct"></div>
+
+<h2>Height lines</h2><p>The lines mark, from the top: where the fili start, the top of small letters, the baseline, and where the lower fili hang.</p>
+<div class="two" id="lines"></div>
+
+<h2>Difficult pairs</h2><p>Words and vowel pairs that used to crash or leave holes.</p>
+<div class="two" id="hard"></div>
+
+<h2>Every letter with every vowel</h2><p>Use Before and After at the top to compare vowel positions.</p>
+<div class="card scroll"><table id="grid"></table></div>
+
+<h2>What changed</h2>
+<ul>
+<li>The font is now variable: one file holds every weight from Light to Bold.</li>
+<li>Every Thaana letter and fili is redrawn as a clean pen path that follows the original drawing. Letters of the same kind share the same top and bottom lines.</li>
+<li>ޱ is new, with all its fili.</li>
+<li>Dots on ޙ ޚ ޛ ޜ ޠ ޡ ޢ ޣ ޤ ޥ and similar letters sit a little further from the letter, so they stay clear in Bold.</li>
+<li>All numbers, English letters and symbols are redrawn: straight stems, smooth curves and matching heights.</li>
+<li>English pairs such as AV, To and We are kerned. The ` sign now points the right way.</li>
+<li>Letter pairs now have kerning: about 1,290 pairs, shared by all weights. The original had none.</li>
+<li>All upper fili start on one line and all lower fili hang from one line, centred over the letter. Tall and deep letters move them by a fixed step.</li>
+<li>A vowel no longer changes the width of its letter, except where two vowels would crash.</li>
+<li>In a test of 219,024 letter and fili combinations in each of the five weights, none touch. In the first version, 2,535 touched in Regular and 4,697 in Medium (out of 207,936, without ޱ).</li>
+<li>Word spaces look equal, whatever letters the words end and start with. They are narrower too: 368 units in Regular, was 547, and a little less in heavier weights.</li>
+<li>The original’s ready-made letter + fili pairs are replaced by exact fili positions. Thaana letters do not join, so no other ligatures are needed.</li>
+<li>Both commas, , and ،, sit in the middle of Thaana letters, and so do dashes. In numbers such as 1,250 and in English they keep their normal place.</li>
+<li>The full stop sits on the baseline. It was floating in the middle of the line.</li>
+<li>Added ؛ … – — · ﷲ, arrows, ticks, maths signs, currency signs, « », • ° and more: about 50 characters the first version did not have.</li>
+<li>Tables can use equal-width numbers (<code>font-variant-numeric: tabular-nums</code>).</li>
+<li>Both weights have the same line height, so changing weight does not move the text.</li>
+</ul>
+</main>
+<script>
+const $=s=>document.querySelector(s),R=document.documentElement;
+const seg=(id,f)=>$(id).addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;$(id).querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));f(b.dataset.v)});
+const gridFont=v=>$('#grid').className=v==='old'?'old':'new';
+seg('#view',v=>{document.body.dataset.view=v;gridFont(v)});
+$('#weight').oninput=e=>{R.style.setProperty('--w',e.target.value);$('#weightOut').value=e.target.value};
+seg('#theme',v=>R.dataset.theme=v);
+$('#size').oninput=e=>{R.style.setProperty('--fs',e.target.value+'px');$('#sizeOut').value=e.target.value};
+const put=()=>document.querySelectorAll('.txt').forEach(x=>x.textContent=$('#t').value);$('#t').oninput=put;put();
+const both=f=>`<div class="card"><span class="tag o">Before</span>${f('old')}</div><div class="card"><span class="tag n">After</span>${f('new')}</div>`;
+$('#weights').innerHTML=[[300,'Light'],[400,'Regular'],[500,'Medium'],[600,'SemiBold'],[700,'Bold']].map(([w,n])=>`<div style="display:flex;align-items:baseline;gap:16px;border-top:1px solid var(--line)"><span style="width:110px;color:var(--mute);font-size:13px">${n} ${w}</span><span class="new" style="flex:1;direction:rtl;font-weight:${w};font-size:34px;line-height:1.75">ދިވެހިރާއްޖޭގެ ރަށްތައް 1,250 Hello</span></div>`).join('');
+$('#added').innerHTML=both(c=>`<div class="th ${c}" style="font-size:42px">ޱަ ޱާ ޱި ޱީ ޱު ޱެ ޱޯ ޱް<br>ޛަ ޜާ ޤު ޢި ޣެ ޥޯ ޡަ ޞި<br>ޑަ ޓޯ ޔާ ޝަ ޘަ</div>`);
+$('#ui').innerHTML=both(c=>`<div class="ui ${c}"><div><h3>ހަވާލުކޮށްފައިވާ މަސައްކަތް</h3><small>މިއަދުގެ މަސައްކަތްތައް.</small></div>
+<div><div class="lab">ފޯނު ނަންބަރު</div><div class="fld">7 އަދަދުގެ ނަންބަރު ޖައްސަވާ.</div></div>
+<div><div class="lab">ހޯދާ</div><div class="fld">ނަން، އައިޑީ، ގެ، ނުވަތަ ރަށް</div></div>
+<div class="chips"><span class="chip">ހުރިހާ ރަށްތައް</span><span class="chip">ނިމިފައި</span><span class="chip">ނުނިމޭ</span><span class="chip">ހުރިހާ ޓީމްތައް</span></div>
+<div class="row"><span>މާލެ ސިޓީ</span><span>1,250</span></div><div class="row"><span>އައްޑޫ ސިޓީ</span><span>84</span></div>
+<small>ރިކުއެސްޓް ފޮނުވިއްޖެ. ނޯޓު ރައްކާކުރައްވާ، ނުވަތަ ކެންސަލްކުރޭ.</small>
+<div class="btns"><span class="btn">ރައްކާކުރައްވާ</span><span class="btn s">ރިކުއެސްޓް ކެންސަލްކުރޭ</span></div></div>`);
+$('#sizes').innerHTML=[12,14,16,18,22,28,36].map(s=>`<div><span>${s}px</span><span class="th old" style="font-size:${s}px">ނޯޓު ރައްކާކުރައްވާ</span><span class="th new" style="font-size:${s}px">ނޯޓު ރައްކާކުރައްވާ</span></div>`).join('');
+$('#latin').innerHTML=both(c=>`<div class="${c}" style="font-weight:var(--w);line-height:1.45;overflow-wrap:anywhere"><div style="font-size:52px">0123456789</div><div style="font-size:30px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>!?&amp;@#$% ()[]{} +-*/=&lt;&gt; “” ’</div><div style="font-size:24px;margin-top:14px">Today AVATAR Type Water Yes<br>1234567 · 1,250.75 · 11:47 · 29/12/2026</div><div style="font-size:15px;margin-top:14px">The quick brown fox jumps over the lazy dog. 84 of 1,250 (6.7%).</div><div class="th" style="font-size:24px;margin-top:10px">އައިޑީ A123456، ފޯނު 1234567 (OTP)</div></div>`);
+$('#punct').innerHTML=both(c=>`<div class="${c}" style="font-weight:var(--w)"><div class="th" style="font-size:32px">ނަން، އައިޑީ، ގެ، ރަށް؛ ކޮބާ؟<br>ނަން, އައިޑީ, ގެ, 1,250, ރަށް.<br>ރަށް - އަތޮޅު (މާލެ): އަބްދުﷲ!</div><div class="th" style="font-size:44px">އަބްދުﷲ، ނަޞްރުﷲ</div><div style="font-size:28px;line-height:1.6;margin-top:10px">, ، ; ؛ . : … ! ? ؟ - – — ‘ ’ “ ” ‹ › « »<br>→ ← ↔ ↑ ↓ ✓ ✗ • · ° ′ ″ % ٪<br>+ − × ÷ ± = ≠ ≤ ≥ ≈<br>$ € £ ¥ ¢ © ® ™ é è</div></div>`);
+const guide=y=>`<i style="position:absolute;left:0;right:0;height:1px;background:var(--new);opacity:.55;top:${(1+.2275-y/1000).toFixed(4)}em"></i>`;
+$('#lines').innerHTML=both(c=>['ހަކާއެބޭކޮއޯ','ނުރުޅަވެމާތޯ','ފަދާލުޕަޖޭސް','ހިނިވީގިރީޓި'].map(w=>`<div class="th ${c}" style="position:relative;font-size:58px;line-height:2;white-space:nowrap">${w}${[508,364,0,-88].map(guide).join('')}</div>`).join(''));
+$('#hard').innerHTML=both(c=>`<div class="th ${c}" style="font-size:38px">ދީފޫގެ ޓެކްނޮލޮޖީ<br>ޤުރުއާން ޝަރީޢަތް؛<br>ގޭގޭ ޑޭޑޫ ކޫކޯ ލީޖީ<br>ކޮބާ؟ ފޯރީ، ޗާޓު.</div>`);
+const V=['','ަ','ާ','ި','ީ','ު','ޫ','ެ','ޭ','ޮ','ޯ','ް'];let h='';for(const c of [...Array(38).keys()].map(i=>0x780+i).concat(0x7b1))h+='<tr>'+V.map(v=>`<td>${String.fromCharCode(c)+v}</td>`).join('')+'</tr>';$('#grid').innerHTML=h;gridFont('new');
+</script>
+</body>
+</html>
