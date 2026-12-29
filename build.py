@@ -31,8 +31,9 @@ WORD_GAP   = 2.2       # gap between words, in letter gaps, as the eye sees them
 SPACE      = 364       # starting word space (was 547); the build then sets it for each weight
 LATIN_SPACE = 270      # word space in English
 EDGE       = 24        # room at the start (right) of a line
+FILI_AWAY  = 40        # extra air between letters and all fili
 FILI_STEP  = 36        # where a letter needs more room, fili move by whole steps, so lines stay lines
-MARK_CLEAR = (60, 58, 44)   # fili to its own letter
+MARK_CLEAR = (100, 98, 84)  # fili to its own letter
 MARK_GAP   = (44, 44, 38)   # fili to a neighbouring fili or letter
 WORD_MARKS = 150       # fili to a fili of the next word: enough to still see a space
 ROOM_STEP  = 32        # extra room for clashing vowels comes in these steps
@@ -190,7 +191,7 @@ def mark_offsets(fonts):
     for c, at in FILI_AT.items():
         for mc, (dx, line) in FILI_MOVE.items():
             b, m = f"uni{ord(c):04X}", f"uni{ord(mc):04X}"; up = m in TOP
-            x = at[not up] + dx - (pts[1][m][:, 0].min() + pts[1][m][:, 0].max()) / 2; dy = line
+            x = at[not up] + dx - (pts[1][m][:, 0].min() + pts[1][m][:, 0].max()) / 2; line += FILI_AWAY if up else -FILI_AWAY; dy = line
             near = lambda i: np.hypot(*(pts[i][m][:, None] + [x, dy] - pts[i][b][None]).transpose(2, 0, 1)).min()
             while any(near(i) < MARK_CLEAR[i] for i in range(3)) and abs(dy - line) < 300: dy += FILI_STEP if up else -FILI_STEP
             out[b, m] = (round(x), dy, dy != line)
@@ -312,6 +313,8 @@ def thaana(fonts, pool, latin):
 
 REPO = "https://github.com/alinashath/nashath-thaana-ui"
 COPYRIGHT = f"Copyright 2026 The Nashath Thaana UI Project Authors ({REPO})"
+ABOUT = "A Thaana (Dhivehi) typeface for apps and websites, with matching English letters and numbers. Drawn by Ali Nashath."
+SAMPLE = "އެންމެހައި އިންސާނުންވެސް އުފަންވަނީ، މިނިވަންކަމުގައި"
 LICENSE = "This Font Software is licensed under the SIL Open Font License, Version 1.1. This license is available with a FAQ at: https://openfontlicense.org"
 
 
@@ -322,16 +325,30 @@ def metadata(font, style, weight):
     o.sTypoAscender, o.sTypoDescender, o.sTypoLineGap = asc, desc, gap
     o.usWinAscent, o.usWinDescent = 1000*FINE, 480*FINE
     o.version = 4; o.usWeightClass = weight
-    o.fsSelection = 0x40; font["head"].macStyle = 0
+    bold = style == "Bold"; font["head"].macStyle = int(bold)      # Regular and Bold are a pair, so a B button finds the real Bold
+    o.fsSelection = (0x20 if bold else 0x40) | 0x80                 # 0x80: the same line height on Windows as elsewhere
+    o.achVendID = "NONE"                                           # no registered maker code
+    o.panose.bFamilyType, o.panose.bSerifStyle, o.panose.bProportion = 2, 15, 0      # text, rounded, no fixed proportion
+    o.panose.bWeight = {300: 3, 400: 5, 500: 6, 600: 7, 700: 8}[weight]
     g = font["glyf"]
     o.sxHeight, o.sCapHeight, o.usDefaultChar, o.usBreakChar, o.usMaxContext = g["x"].yMax, g["H"].yMax, 0, 32, 4
     o.recalcUnicodeRanges(font); o.recalcAvgCharWidth(font)
     font["gasp"].gaspRange = {0xFFFF: 0x000A}      # smooth at every size, no hinting
-    font["head"].fontRevision = 2.0
+    font["head"].fontRevision = 2.1
     fam = "Nashath Thaana UI"; ps = "NashathThaanaUI-" + style; nm = font["name"]
-    for i, s in {1: fam if style == "Regular" else f"{fam} {style}", 2: "Regular", 3: f"AliNashath:{ps}:2.000",
-                 4: f"{fam} {style}", 0: COPYRIGHT, 9: "Ali Nashath", 11: REPO, 13: LICENSE, 14: "https://openfontlicense.org", 5: "Version 2.000", 6: ps, 16: fam, 17: style}.items():
-        nm.setName(s, i, 3, 1, 0x409); nm.setName(s, i, 1, 0, 0)
+    for n in [n for n in nm.names if n.platformID == 1 or n.nameID < 26]: nm.names.remove(n)
+    pair = style in ("Regular", "Bold")      # old apps know only these two per family; the rest get their own family name
+    names = {0: COPYRIGHT, 1: fam if pair else f"{fam} {style}", 2: style if pair else "Regular", 3: f"2.100;{ps}",
+             4: f"{fam} {style}", 5: "Version 2.100", 6: ps, 8: "Ali Nashath", 9: "Ali Nashath", 10: ABOUT, 11: REPO,
+             12: "https://github.com/alinashath", 13: LICENSE, 14: "https://openfontlicense.org", 19: SAMPLE}
+    if not pair: names.update({16: fam, 17: style})
+    if "fvar" in font:
+        names[25] = "NashathThaanaUI"
+        for v in font["fvar"].instances:
+            v.postscriptNameID = nm.addMultilingualName({"en": "NashathThaanaUI-" + nm.getDebugName(v.subfamilyNameID)}, mac=False)
+    for i, text in names.items(): nm.setName(text, i, 3, 1, 0x409)
+    nm.removeUnusedNames(font)
+    meta = font["meta"] = newTable("meta"); meta.data = {"dlng": "dv-Thaa", "slng": "Thaa, Latn"}      # made for, and also supports
 
 
 STYLES = ("Light", "Regular", "Bold")
@@ -374,9 +391,9 @@ def main():
             ds.addInstanceDescriptor(familyName="Nashath Thaana UI", styleName=s, location={"Weight": PEN[s]})
         font, _, _ = varLib.build(ds, exclude=["MVAR"])
         for t, v in rules.items(): font[t] = v
-        metadata(font, "Regular", 400)
         buildStatTable(font, [dict(tag="wght", name="Weight", values=[
             dict(value=w, name=s, **({"flags": 2, "linkedValue": 700} if w == 400 else {})) for s, w in WEIGHTS.items()])])
+        metadata(font, "Regular", 400)
         font.save("fonts/NashathThaanaUI-Variable.ttf")
         pool.map(static, WEIGHTS.items(), 1)
     try:

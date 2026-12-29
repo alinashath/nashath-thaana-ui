@@ -91,6 +91,6 @@ FILI_AT = {"ހ": (223, 115), "ށ": (313, 177), "ނ": (402, 266), "ރ": (305, 184
     "ޞ": (528, 426), "ޟ": (528, 426), "ޠ": (311, 222), "ޡ": (318, 229), "ޢ": (237, 90), "ޣ": (239, 92),
     "ޤ": (255, 173), "ޥ": (268, 175), "ޱ": (264, 156)}
 # Each fili: how far it sits from that x, and how far it moves so that all share one line
-# (upper fili start at 508, lower fili hang from -88).
+# (upper fili start at 508, lower fili hang from -88; build.py then adds FILI_AWAY).
 FILI_MOVE = {"\u07a6": (-8, -66), "\u07a7": (-25, 49), "\u07aa": (23, -47), "\u07ab": (5, -17), "\u07ac": (-3, -38), "\u07ad": (-20, 1),
     "\u07ae": (0, -30), "\u07af": (4, -8), "\u07b0": (18, -4), "\u07a8": (-6, -3), "\u07a9": (6, -6)}

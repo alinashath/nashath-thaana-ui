@@ -99,6 +99,7 @@ ul{padding-left:20px;margin:8px 0;max-width:75ch}li{margin:6px 0}
 <li>English pairs such as AV, To and We are kerned. The ` sign now points the right way.</li>
 <li>Letter pairs now have kerning: about 1,290 pairs, shared by all weights. The original had none.</li>
 <li>All upper fili start on one line and all lower fili hang from one line, centred over the letter. Tall and deep letters move them by a fixed step.</li>
+<li>Fili sit further from the letters, so they stay clear at small interface sizes.</li>
 <li>A vowel no longer changes the width of its letter, except where two vowels would crash.</li>
 <li>In a test of 219,024 letter and fili combinations in each of the five weights, none touch. In the first version, 2,535 touched in Regular and 4,697 in Medium (out of 207,936, without ޱ).</li>
 <li>Word spaces look equal, whatever letters the words end and start with. They are narrower too: 368 units in Regular, was 547, and a little less in heavier weights.</li>
@@ -133,7 +134,7 @@ $('#sizes').innerHTML=[12,14,16,18,22,28,36].map(s=>`<div><span>${s}px</span><sp
 $('#latin').innerHTML=both(c=>`<div class="${c}" style="font-weight:var(--w);line-height:1.45;overflow-wrap:anywhere"><div style="font-size:52px">0123456789</div><div style="font-size:30px">ABCDEFGHIJKLMNOPQRSTUVWXYZ<br>abcdefghijklmnopqrstuvwxyz<br>!?&amp;@#$% ()[]{} +-*/=&lt;&gt; “” ’</div><div style="font-size:24px;margin-top:14px">Today AVATAR Type Water Yes<br>1234567 · 1,250.75 · 11:47 · 29/12/2026</div><div style="font-size:15px;margin-top:14px">The quick brown fox jumps over the lazy dog. 84 of 1,250 (6.7%).</div><div class="th" style="font-size:24px;margin-top:10px">އައިޑީ A123456، ފޯނު 1234567 (OTP)</div></div>`);
 $('#punct').innerHTML=both(c=>`<div class="${c}" style="font-weight:var(--w)"><div class="th" style="font-size:32px">ނަން، އައިޑީ، ގެ، ރަށް؛ ކޮބާ؟<br>ނަން, އައިޑީ, ގެ, 1,250, ރަށް.<br>ރަށް - އަތޮޅު (މާލެ): އަބްދުﷲ!</div><div class="th" style="font-size:44px">އަބްދުﷲ، ނަޞްރުﷲ</div><div style="font-size:28px;line-height:1.6;margin-top:10px">, ، ; ؛ . : … ! ? ؟ - – — ‘ ’ “ ” ‹ › « »<br>→ ← ↔ ↑ ↓ ✓ ✗ • · ° ′ ″ % ٪<br>+ − × ÷ ± = ≠ ≤ ≥ ≈<br>$ € £ ¥ ¢ © ® ™ é è</div></div>`);
 const guide=y=>`<i style="position:absolute;left:0;right:0;height:1px;background:var(--new);opacity:.55;top:${(1+.2275-y/1000).toFixed(4)}em"></i>`;
-$('#lines').innerHTML=both(c=>['ހަކާއެބޭކޮއޯ','ނުރުޅަވެމާތޯ','ފަދާލުޕަޖޭސް','ހިނިވީގިރީޓި'].map(w=>`<div class="th ${c}" style="position:relative;font-size:58px;line-height:2;white-space:nowrap">${w}${[508,364,0,-88].map(guide).join('')}</div>`).join(''));
+$('#lines').innerHTML=both(c=>['ހަކާއެބޭކޮއޯ','ނުރުޅަވެމާތޯ','ފަދާލުޕަޖޭސް','ހިނިވީގިރީޓި'].map(w=>`<div class="th ${c}" style="position:relative;font-size:58px;line-height:2;white-space:nowrap">${w}${[548,364,0,-128].map(guide).join('')}</div>`).join(''));
 $('#hard').innerHTML=both(c=>`<div class="th ${c}" style="font-size:38px">ދީފޫގެ ޓެކްނޮލޮޖީ<br>ޤުރުއާން ޝަރީޢަތް؛<br>ގޭގޭ ޑޭޑޫ ކޫކޯ ލީޖީ<br>ކޮބާ؟ ފޯރީ، ޗާޓު.</div>`);
 const V=['','ަ','ާ','ި','ީ','ު','ޫ','ެ','ޭ','ޮ','ޯ','ް'];let h='';for(const c of [...Array(38).keys()].map(i=>0x780+i).concat(0x7b1))h+='<tr>'+V.map(v=>`<td>${String.fromCharCode(c)+v}</td>`).join('')+'</tr>';$('#grid').innerHTML=h;gridFont('new');
 </script>
